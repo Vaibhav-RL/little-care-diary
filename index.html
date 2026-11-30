@@ -1,8 +1,987 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#fff8e8"><title>Ray's little care diary</title><style>
-:root{color-scheme:light;--ink:#302b24;--muted:#736858;--paper:#fffdf7;--gold:#e8b63d;--line:#e8e0cf;--green:#536d4b}*{box-sizing:border-box}body{margin:0;background:#fff8e8;color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif}main{max-width:540px;margin:auto;padding:20px 14px 50px}header{text-align:center;padding:12px 4px 18px}h1{font: bold 32px/1.1 Georgia,serif;margin:7px 0 9px}header p{margin:0;color:var(--muted)}.flower{font-size:48px;line-height:1.1}.eyebrow{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);font-weight:700}.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;margin:12px 0;padding:16px}h2{font-size:17px;margin:0 0 8px}p{margin:7px 0}small,.small{font-size:13px;color:var(--muted)}.datebar{display:flex;gap:8px;align-items:center;justify-content:space-between}.datebar input{min-width:0;flex:1;text-align:center;font-weight:650}button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;background:#fff9e8;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:600}button:disabled{opacity:.35;cursor:default}input[type=date],input[type=number],textarea,select{border:1px solid var(--line);border-radius:10px;background:white;padding:9px;min-height:44px}input[type=date]{max-width:100%}.progress{height:9px;background:#eee8d8;border-radius:20px;overflow:hidden;margin:10px 0 4px}.progress div{height:100%;background:var(--green);width:0;transition:width .2s}.task{display:flex;align-items:center;gap:12px;padding:12px 0;min-height:48px;border-bottom:1px solid #f0eadf;cursor:pointer}.task:last-child{border-bottom:0}.task input{appearance:none;flex:0 0 25px;width:25px;height:25px;margin:0;border:1.5px solid #a79d89;border-radius:7px;background:white;display:grid;place-content:center}.task input:checked{background:var(--green);border-color:var(--green)}.task input:checked:after{content:'✓';color:white;font-weight:bold;font-size:18px}.task:has(input:checked) span{color:#65735c}.task span{flex:1}.task input:focus-visible,button:focus-visible{outline:3px solid #d99c19;outline-offset:2px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.field{display:block;margin:12px 0}.field span{display:block;font-weight:600;font-size:14px;margin-bottom:5px}.field input,.field select,.field textarea{width:100%}.warn{border-left:4px solid #b45139;background:#fff5ed}.warn h2{color:#923b29}.notice{background:#fff0d0;padding:10px;border-radius:10px;font-size:13px}.foot{text-align:center;color:var(--muted);font-size:13px;margin:22px 8px}a{color:#405c39}.save{font-size:12px;color:var(--green);min-height:18px}.sub{font-size:13px;color:var(--muted);margin-top:-3px;margin-bottom:6px}.today{font-size:13px;padding:6px 10px;min-height:40px}.tools{display:flex;flex-wrap:wrap;gap:8px}.tools button{font-size:13px}.privacy{font-size:12px;color:var(--muted)}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style></head><body><main><header><div class="flower" aria-hidden="true">🌻</div><div class="eyebrow">A little moment for yourself</div><h1>Ray's little care diary</h1><p>One day at a time, Dhinglu.<br>Taking care of yourself counts, too.</p></header><section class="card" aria-label="Date and progress"><div class="datebar"><button id="prev" aria-label="Previous day">‹</button><input id="date" type="date" min="2026-12-01" aria-label="Checklist date"><button id="next" aria-label="Next day">›</button></div><div class="row" style="margin-top:8px"><strong id="pretty"></strong><button class="today" id="today">Today</button></div><div class="progress" role="progressbar" aria-label="Daily essentials completed" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><div id="bar"></div></div><div class="small" id="progress"></div><div id="save" class="save" role="status"></div><div id="storageWarn" class="notice" hidden>Saving is unavailable in this browser. Keep this page open or export your diary before closing it.</div></section><div id="tasks"></div>
-<section class="card"><h2>📝 How are you feeling?</h2><p class="sub">Optional notes for you and your doctor; this is not a diagnosis.</p><div class="row"><label class="field"><span>Sleep (hours)</span><input type="number" id="sleep" min="0" max="24" step="0.5" inputmode="decimal" placeholder="e.g. 8"></label><label class="field"><span>Fluids (litres)</span><input type="number" id="water" min="0" max="20" step="0.1" inputmode="decimal" placeholder="e.g. 2"></label></div><label class="field"><span>Pelvic / lower abdominal pain</span><select id="pain"><option value="">Not recorded</option><option value="0">0 — None</option><option value="1">1 — Very mild</option><option value="2">2</option><option value="3">3 — Mild</option><option value="4">4</option><option value="5">5 — Moderate</option><option value="6">6</option><option value="7">7 — Severe</option><option value="8">8</option><option value="9">9</option><option value="10">10 — Worst imaginable</option></select></label><label class="field"><span>Energy today</span><select id="energy"><option value="">Not recorded</option><option>Good</option><option>Okay</option><option>Tired</option><option>Very tired</option></select></label><label class="field"><span>Symptoms or medicine side effects</span><textarea id="notes" rows="3" placeholder="Pain location, bleeding, bloating, dizziness, nausea, or anything unusual…"></textarea></label></section>
-<div class="tools" style="justify-content:center;margin:18px 0 0"><button id="export">Export backup</button><button id="import">Restore backup</button><input id="file" type="file" accept="application/json,.json" hidden></div><div class="foot">No perfect days needed. Rest is productive, too. 🌻</div></main><script>
-const groups=[{name:'💊 Health essentials',items:[['med','Take all prescribed medicines at the scheduled times'],['advice','Follow the doctor’s instructions'],['check','Check in with my body and act on unusual symptoms']]},{name:'🥗 Food & hydration',items:[['waterdone','Drink enough fluids throughout the day (adjust to my needs)'],['breakfast','Eat breakfast'],[eat a proper lunch'],['dinner','Eat dinner without skipping'],['nutrition','Include fruits, vegetables and a protein or iron-rich food']]},{name:'😴 Rest & recovery',items:[['sleepdone','Aim for 7–9 hours of sleep'],['rest','Take a rest break during the day'],['work','Don’t overstretch yourself at work'],['wind','Take screen breaks and wind down before bedtime']]},{name:'🌿 Little moments for me (optional)',optional:true,items:[['terrace','Spend some time on the terrace, listening to your favourite bhajan and enjoying the fresh air'],['yoga','Attend yoga class or practise gentle pranayama, only if your doctor approves and you feel comfortable'],['happy','Do something that makes me happy']]}];
-const key='ray-care-diary-v1', start='2026-12-01', $=id=>document.getElementById(id), essential=groups.filter(g=>!g.optional).flatMap(g=>g.items.map(i=>i[0]));let db={days:{},followdate:'',plan:''},available=true;try{let s=localStorage.getItem(key);if(s){let o=JSON.parse(s);if(o&&o.days)db=o}localStorage.setItem(key,JSON.stringify(db))}catch(e){available=false;$('storageWarn').hidden=false}function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}function today(){return iso(new Date())}function parse(s){return new Date(s+'T12:00:00')}let selected=today()<start?start:today();const dailyFields=['sleep','water','pain','energy','notes'];function current(){return db.days[selected]||(db.days[selected]={checks:{}})}function save(){try{localStorage.setItem(key,JSON.stringify(db));$('save').textContent='Saved on this device';}catch(e){available=false;$('storageWarn').hidden=false;$('save').textContent='Not saved — export a backup';}}function refresh(){let n=essential.filter(k=>current().checks[k]).length;$('bar').style.width=100*n/essential.length+'%';let p=$('bar').parentElement;p.setAttribute('aria-valuemax',essential.length);p.setAttribute('aria-valuenow',n);$('progress').textContent=n+' of '+essential.length+' essentials checked · optional activities not counted';}function draw(){ $('date').value=selected;$('pretty').textContent=parse(selected).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});$('prev').disabled=selected<=start;let d=current();document.querySelectorAll('[data-task]').forEach(el=>el.checked=!!d.checks[el.dataset.task]);dailyFields.forEach(k=>$(k).value=d[k]??'');$('save').textContent=available?'Saved locally when you make changes':'Not saved — export a backup';refresh();}groups.forEach(g=>{let sec=document.createElement('section');sec.className='card';let h=document.createElement('h2');h.textContent=g.name;sec.append(h);if(g.optional){let p=document.createElement('p');p.className='sub';p.textContent='Skip anything that doesn’t feel right today.';sec.append(p)}g.items.forEach(([id,label])=>{let l=document.createElement('label');l.className='task';let c=document.createElement('input');c.type='checkbox';c.dataset.task=id;let s=document.createElement('span');s.textContent=label;l.append(c,s);sec.append(l);c.addEventListener('change',()=>{current().checks[id]=c.checked;save();refresh()})});$('tasks').append(sec)});function move(n){let d=parse(selected);d.setDate(d.getDate()+n);selected=iso(d);if(selected<start)selected=start;draw()}$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);$('today').onclick=()=>{selected=today()<start?start:today();draw()};$('date').onchange=()=>{if($('date').value&&$('date').value>=start)selected=$('date').value;draw()};dailyFields.forEach(k=>$(k).addEventListener('input',()=>{current()[k]=$(k).value;save()}));$('export').onclick=()=>{let url=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));let a=document.createElement('a');a.href=url;a.download='ray-care-diary-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};$('import').onclick=()=>$('file').click();$('file').onchange=async()=>{try{let f=$('file').files[0];if(!f)return;let o=JSON.parse(await f.text());if(!o||typeof o.days!=='object'||!o.days||Array.isArray(o.days))throw Error();for(let [date,d] of Object.entries(o.days)){if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!d||typeof d.checks!=='object'||!d.checks)throw Error()}if(confirm('Restore this backup and replace the diary currently on this device?')){db=o;draw();save()}}catch(e){alert('Could not restore this backup. Choose a valid diary JSON file.')}finally{$('file').value=''}};draw();
-</script></body></html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ray's Little Care Diary</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: linear-gradient(145deg,#fff5db,#fce8e7 55%,#eef1df);
+    color: #574236;
+    font: 16px/1.55 system-ui,sans-serif;
+}
+
+main {
+    max-width: 570px;
+    margin: auto;
+    padding: 18px 14px 35px;
+}
+
+header {
+    text-align: center;
+    padding: 20px 12px;
+}
+
+h1 {
+    font: 700 32px/1.15 Georgia,serif;
+    margin: 12px 0;
+    color: #795125;
+}
+
+h2 {
+    font-size: 18px;
+    margin: 0 0 10px;
+}
+
+p {
+    margin: 8px 0;
+}
+
+/* TEDDY AND SUNFLOWER ANIMATION */
+
+.scene {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    min-height: 112px;
+}
+
+.bear {
+    font-size: 84px;
+    display: inline-block;
+    animation: bob 2.8s ease-in-out infinite;
+    filter: drop-shadow(0 8px 5px #be96783b);
+}
+
+.flower {
+    font-size: 43px;
+    display: inline-block;
+    animation: sway 3s ease-in-out infinite;
+    transform-origin: bottom;
+}
+
+.flower:last-child {
+    animation-delay: -1.4s;
+}
+
+@keyframes bob {
+    0%,100% {
+        transform: translateY(0) rotate(-5deg);
+    }
+    50% {
+        transform: translateY(-9px) rotate(5deg);
+    }
+}
+
+@keyframes sway {
+    0%,100% {
+        transform: rotate(-12deg);
+    }
+    50% {
+        transform: rotate(12deg);
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    .bear,.flower {
+        animation: none;
+    }
+}
+
+/* FAVOURITE THINGS */
+
+.favorites {
+    display: flex;
+    justify-content: center;
+    gap: 7px;
+    flex-wrap: wrap;
+    margin-top: 15px;
+}
+
+.favorites span {
+    font-size: 12px;
+    background: #fffaf1;
+    border: 1px solid #efdfc5;
+    border-radius: 30px;
+    padding: 5px 10px;
+}
+
+/* CHECKLIST CARDS */
+
+section {
+    background: #fffdf7;
+    border: 1px solid #efdfc8;
+    border-radius: 22px;
+    margin: 13px 0;
+    padding: 17px;
+    box-shadow: 0 5px 18px #8b63430b;
+}
+
+.task {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #eee5d8;
+    cursor: pointer;
+}
+
+.task:last-child {
+    border: 0;
+}
+
+.task input {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    accent-color: #72854e;
+}
+
+.task input:checked + span {
+    color: #65774b;
+    text-decoration: line-through;
+}
+
+button,input,select,textarea {
+    font: inherit;
+    color: inherit;
+}
+
+button,input:not([type=checkbox]),select,textarea {
+    border: 1px solid #e5d6c2;
+    border-radius: 12px;
+    padding: 10px;
+    background: #fff;
+    min-height: 44px;
+}
+
+button {
+    background: #ffedbd;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+button:disabled {
+    opacity: .4;
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+#date,#month {
+    flex: 1;
+    min-width: 0;
+}
+
+.field {
+    display: block;
+    margin: 12px 0;
+}
+
+.field input,.field select,.field textarea {
+    display: block;
+    width: 100%;
+    margin-top: 4px;
+}
+
+progress {
+    width: 100%;
+    height: 14px;
+    accent-color: #72854e;
+}
+
+small {
+    color: #796b5c;
+}
+
+#score {
+    font: bold 36px Georgia,serif;
+    color: #74844e;
+}
+
+/* REPORT DESIGN */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 7px;
+    margin: 12px 0;
+}
+
+.stats div {
+    padding: 10px 4px;
+    text-align: center;
+    background: #f5f1e5;
+    border-radius: 12px;
+    font-size: 12px;
+}
+
+.stats strong {
+    display: block;
+    font-size: 21px;
+    color: #667746;
+}
+
+.history-row {
+    display: grid;
+    grid-template-columns: 85px 1fr 61px;
+    gap: 8px;
+    align-items: center;
+    width: 100%;
+    text-align: left;
+    margin: 5px 0;
+    background: #fffaf0;
+    font-size: 13px;
+}
+
+.track {
+    height: 8px;
+    border-radius: 8px;
+    background: #eee5d5;
+    overflow: hidden;
+}
+
+.fill {
+    display: block;
+    height: 100%;
+    background: #82965f;
+    border-radius: 8px;
+}
+
+footer {
+    text-align: center;
+    padding: 18px 4px;
+}
+
+#file {
+    display: none;
+}
+
+button:focus-visible,input:focus-visible {
+    outline: 3px solid #b68746;
+    outline-offset: 2px;
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<!-- WELCOME SECTION -->
+
+<header>
+
+<div class="scene" aria-hidden="true">
+    <span class="flower">🌻</span>
+    <span class="bear">🧸</span>
+    <span class="flower">🌻</span>
+</div>
+
+<h1>Ray's Little Care Diary</h1>
+
+<p>
+    One day at a time, Kuchupuchu. 🤍<br>
+    A little care for the girl who cares for everyone.
+</p>
+
+<div class="favorites">
+    <span>🌻 Sunflowers</span>
+    <span>🍫🍦 Chocolate ice cream</span>
+    <span>🧀 Paneer</span>
+    <span>🚗 Long drives</span>
+    <span>😴 Cozy naps</span>
+    <span>🎶 Bhajans</span>
+</div>
+
+</header>
+
+<!-- DATE AND DAILY PROGRESS -->
+
+<section>
+
+<div class="row">
+    <button id="prev" aria-label="Previous day">‹</button>
+
+    <input id="date" type="date"
+           min="2026-12-01"
+           value="2026-12-01"
+           aria-label="Diary date">
+
+    <button id="next" aria-label="Next day">›</button>
+    <button id="today">Today</button>
+</div>
+
+<p id="pretty">1 December 2026</p>
+
+<div id="score">0/16</div>
+
+<p id="progress">0% completed · 16 remaining</p>
+
+<progress id="bar" value="0" max="16"></progress>
+
+<p id="message">A fresh little start. 🌻</p>
+
+<small id="status" role="status"></small>
+
+<noscript>
+    <p>Enable JavaScript to save your checklist and see reports.</p>
+</noscript>
+
+</section>
+
+<!-- HEALTH ESSENTIALS -->
+
+<section>
+
+<h2>💊 Health essentials</h2>
+
+<label class="task">
+    <input type="checkbox" id="med">
+    <span>Take all prescribed medicines at the scheduled times</span>
+</label>
+
+<label class="task">
+    <input type="checkbox" id="advice">
+    <span>Follow the doctor's instructions</span>
+</label>
+
+<label class="task">
+    <input type="checkbox" id="check">
+    <span>Check in with my body and act on unusual symptoms</span>
+</label>
+
+</section>
+
+<!-- FOOD AND HYDRATION -->
+
+<section>
+
+<h2>🥗 Food &amp; hydration</h2>
+
+<label class="task">
+    <input type="checkbox" id="haldi">
+    <span>Take haldi water in the morning</span>
+</label>
+
+<label class="task">
+    <input type="checkbox" id="waterdone">
+    <span>Drink enough fluids throughout the day (adjust to my needs)</span>
+</label>
+
+<label class="task">
+    <input type="checkbox" id="breakfast">
+    <span>Eat breakfast</span>
+</label>
+
+<label class="task">
+    <input type="checkbox" id="lunch">
+    <span>Eat a proper lunch, even on a busy clinic day</span>
+</label>
+
+<label class="task">
+    <input type="checkbox" id="dinner">
+    <span>Eat dinner without skipping</span>
+</label>
+
+<label class="task">
+    <input type="checkbox" id="nutrition">
+    <span>Include fruits, vegetables and a protein or iron-rich food</span>
+</label>
+
+</section>
+
+<!-- REST AND RECOVERY -->
+
+<section>
+
+<h2>😴 Rest &amp; recovery</h2>
+
+<label class="task">
+    <input type="checkbox" id="sleepdone">
+    <span>Aim for 7–9 hours of sleep</span>
+</label>
+
+<label class="task">
+    <input type="checkbox" id="rest">
+    <span>Take a rest break during the day</span>
+</label>
+
+<label class="task">
+    <input type="checkbox" id="work">
+    <span>Don't overstretch yourself at work</span>
+</label>
+
+<label class="task">
+    <input type="checkbox" id="wind">
+    <span>Take screen breaks and wind down before bedtime</span>
+</label>
+
+</section>
+
+<!-- LITTLE MOMENTS -->
+
+<section>
+
+<h2>🌿 Little moments for me</h2>
+
+<label class="task">
+    <input type="checkbox" id="terrace">
+    <span>Spend some time on the terrace, listening to your favourite bhajan and enjoying the fresh air</span>
+</label>
+
+<label class="task">
+    <input type="checkbox" id="yoga">
+    <span>Attend yoga class or practise gentle pranayama</span>
+</label>
+
+<label class="task">
+    <input type="checkbox" id="happy">
+    <span>Do something that makes me happy</span>
+</label>
+
+</section>
+
+<!-- HEALTH DIARY -->
+
+<section>
+
+<h2>📝 How are you feeling?</h2>
+
+<label class="field">
+    Sleep (hours)
+    <input id="sleep" type="number"
+           min="0" max="24" step="0.5">
+</label>
+
+<label class="field">
+    Fluids (litres)
+    <input id="water" type="number"
+           min="0" step="0.1">
+</label>
+
+<label class="field">
+    Pelvic / lower abdominal pain (0–10)
+
+    <input id="pain" type="number"
+           min="0" max="10" step="1"
+           placeholder="0 = none, 10 = worst">
+</label>
+
+<label class="field">
+    Energy today
+
+    <select id="energy">
+        <option value="">Not recorded</option>
+        <option>Good</option>
+        <option>Okay</option>
+        <option>Tired</option>
+        <option>Very tired</option>
+    </select>
+</label>
+
+<label class="field">
+    Symptoms or medicine side effects
+
+    <textarea id="notes" rows="3"
+              placeholder="Anything unusual today?"></textarea>
+</label>
+
+</section>
+
+<!-- DAILY AND MONTHLY REPORTS -->
+
+<section>
+
+<h2>📊 My daily care reports</h2>
+
+<div class="row">
+    <label for="month">Month</label>
+
+    <input id="month" type="month"
+           min="2026-12"
+           value="2026-12">
+</div>
+
+<div class="stats">
+
+    <div>
+        <strong id="logged">0</strong>
+        Days logged
+    </div>
+
+    <div>
+        <strong id="average">—</strong>
+        Avg. completion
+    </div>
+
+    <div>
+        <strong id="total">0</strong>
+        Tasks ticked
+    </div>
+
+</div>
+
+<p>
+    <small>
+        Tap a date to reopen its checklist.
+        Reports use the current 16 tasks;
+        older records may not include haldi water.
+        Unlogged days are not counted in averages.
+    </small>
+</p>
+
+<div id="history"></div>
+
+</section>
+
+<!-- BACKUP OPTIONS -->
+
+<div class="row" style="justify-content:center">
+    <button id="export">Export backup</button>
+    <button id="import">Restore backup</button>
+
+    <input id="file" type="file"
+           accept=".json,application/json">
+</div>
+
+<footer>
+
+<small>
+    Every little bit of care counts, Kuchupuvhu. 🌻<br>
+    A missed box is not a bad day.
+    Always follow medical advice.
+</small>
+
+</footer>
+
+</main>
+
+<script>
+
+const $ = id => document.getElementById(id);
+
+const START = '2026-12-01';
+const KEY = 'ray-care-diary-v1';
+
+const tasks = [
+    ...document.querySelectorAll('.task input')
+];
+
+const fields = [
+    'sleep',
+    'water',
+    'pain',
+    'energy',
+    'notes'
+];
+
+const N = tasks.length;
+
+let db = {days: {}};
+let storageOK = true;
+
+/* VALIDATE SAVED DATA */
+
+function valid(data) {
+
+    return data &&
+           data.days &&
+           typeof data.days === 'object' &&
+           !Array.isArray(data.days) &&
+           Object.entries(data.days).every(([k,d]) =>
+               /^\d{4}-\d{2}-\d{2}$/.test(k) &&
+               d &&
+               d.checks &&
+               typeof d.checks === 'object' &&
+               !Array.isArray(d.checks)
+           );
+}
+
+/* LOAD SAVED RECORDS */
+
+try {
+
+    const old = JSON.parse(
+        localStorage.getItem(KEY) || 'null'
+    );
+
+    if (valid(old)) {
+        db = old;
+    }
+
+    localStorage.setItem(KEY, JSON.stringify(db));
+
+} catch(e) {
+    storageOK = false;
+}
+
+/* DATE FUNCTIONS */
+
+function iso(d) {
+
+    return d.getFullYear() + '-' +
+        String(d.getMonth()+1).padStart(2,'0') + '-' +
+        String(d.getDate()).padStart(2,'0');
+
+}
+
+function today() {
+
+    return iso(new Date()) < START
+        ? START
+        : iso(new Date());
+
+}
+
+let selected = today();
+
+/* COUNT COMPLETED CHECKBOXES */
+
+function count(d) {
+
+    return tasks.filter(
+        t => d?.checks?.[t.id] === true
+    ).length;
+
+}
+
+function percent(n) {
+    return Math.round(100*n/N);
+}
+
+/* UPDATE DAILY PROGRESS */
+
+function update() {
+
+    const n = tasks.filter(t => t.checked).length;
+
+    $('score').textContent = n + '/' + N;
+
+    $('bar').max = N;
+    $('bar').value = n;
+
+    $('progress').textContent =
+        percent(n) + '% completed · ' +
+        (N-n) + ' remaining';
+
+    $('message').textContent =
+        n === N
+        ? 'Look at you, Kuchupuvhu! 🌻'
+        : n
+        ? 'Every little step counts. 🤍'
+        : 'A fresh little start. 🌻';
+
+    report();
+}
+
+/* GENERATE MONTHLY REPORT */
+
+function report() {
+
+    const month =
+        $('month').value || selected.slice(0,7);
+
+    const days = Object.keys(db.days)
+        .filter(k => k.startsWith(month+'-'))
+        .sort()
+        .reverse();
+
+    const sum = days.reduce(
+        (s,k) => s + count(db.days[k]),0
+    );
+
+    $('logged').textContent = days.length;
+    $('total').textContent = sum;
+
+    $('average').textContent = days.length
+        ? Math.round(100*sum/(N*days.length)) + '%'
+        : '—';
+
+    const host = $('history');
+
+    host.replaceChildren();
+
+    if (!days.length) {
+
+        host.textContent =
+            'No saved entries for this month yet. 🌻';
+
+        return;
+    }
+
+    for (const k of days) {
+
+        const n = count(db.days[k]);
+
+        const b = document.createElement('button');
+        b.className = 'history-row';
+        b.type = 'button';
+
+        const date = document.createElement('span');
+
+        date.textContent =
+            new Date(k+'T12:00:00')
+            .toLocaleDateString('en-IN',{
+                day:'numeric',
+                month:'short'
+            });
+
+        const track = document.createElement('span');
+        track.className = 'track';
+
+        const fill = document.createElement('span');
+        fill.className = 'fill';
+        fill.style.width = percent(n) + '%';
+
+        track.append(fill);
+
+        const label = document.createElement('span');
+
+        label.textContent =
+            n + '/' + N + ' · ' + percent(n) + '%';
+
+        b.append(date,track,label);
+
+        b.onclick = () => {
+
+            selected = k;
+
+            show();
+
+            window.scrollTo({
+                top:0,
+                behavior:'auto'
+            });
+        };
+
+        host.append(b);
+
+    }
+}
+
+/* LOAD A SELECTED DAY */
+
+function show() {
+
+    $('date').value = selected;
+    $('month').value = selected.slice(0,7);
+
+    $('pretty').textContent =
+        new Date(selected+'T12:00:00')
+        .toLocaleDateString('en-IN',{
+            weekday:'long',
+            day:'numeric',
+            month:'long',
+            year:'numeric'
+        });
+
+    $('prev').disabled = selected <= START;
+
+    const d = db.days[selected] || {checks:{}};
+
+    tasks.forEach(t => {
+
+        t.checked = d.checks?.[t.id] === true;
+
+    });
+
+    fields.forEach(id => {
+
+        $(id).value = d[id] ?? '';
+
+    });
+
+    $('status').textContent = storageOK
+        ? 'Changes save on this device.'
+        : 'Local saving unavailable. Export a backup.';
+
+    update();
+
+}
+
+/* AUTOMATIC SAVING */
+
+function persist() {
+
+    try {
+
+        localStorage.setItem(KEY,JSON.stringify(db));
+
+        storageOK = true;
+
+        $('status').textContent =
+            'Saved on this device ✓';
+
+    } catch(e) {
+
+        storageOK = false;
+
+        $('status').textContent =
+            'Not saved locally. Export a backup.';
+
+    }
+}
+
+function save() {
+
+    const d = db.days[selected] || {checks:{}};
+
+    d.checks = d.checks || {};
+
+    tasks.forEach(t => {
+
+        d.checks[t.id] = t.checked;
+
+    });
+
+    fields.forEach(id => {
+
+        d[id] = $(id).value;
+
+    });
+
+    db.days[selected] = d;
+
+    persist();
+    update();
+
+}
+
+/* PREVIOUS AND NEXT DATE */
+
+function move(n) {
+
+    const d = new Date(selected+'T12:00:00');
+
+    d.setDate(d.getDate()+n);
+
+    selected = iso(d);
+
+    if (selected < START) {
+        selected = START;
+    }
+
+    show();
+
+}
+
+/* BUTTONS AND INPUT LISTENERS */
+
+tasks.forEach(t =>
+    t.addEventListener('change',save)
+);
+
+fields.forEach(id =>
+    $(id).addEventListener('input',save)
+);
+
+$('prev').onclick = () => move(-1);
+
+$('next').onclick = () => move(1);
+
+$('today').onclick = () => {
+
+    selected = today();
+
+    show();
+
+};
+
+$('date').onchange = () => {
+
+    if ($('date').value >= START) {
+        selected = $('date').value;
+    }
+
+    show();
+
+};
+
+$('month').onchange = report;
+
+/* EXPORT BACKUP */
+
+$('export').onclick = () => {
+
+    const url = URL.createObjectURL(
+
+        new Blob(
+            [JSON.stringify(db,null,2)],
+            {type:'application/json'}
+        )
+
+    );
+
+    const a = document.createElement('a');
+
+    a.href = url;
+    a.download = 'ray-care-diary-backup.json';
+
+    document.body.append(a);
+
+    a.click();
+    a.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url),1000);
+
+};
+
+/* RESTORE BACKUP */
+
+$('import').onclick = () => $('file').click();
+
+$('file').onchange = async () => {
+
+    try {
+
+        const f = $('file').files[0];
+
+        if (!f) return;
+
+        const data = JSON.parse(await f.text());
+
+        if (!valid(data)) {
+            throw Error();
+        }
+
+        if (confirm(
+            'Replace the current diary with this backup?'
+        )) {
+
+            db = data;
+
+            show();
+            persist();
+
+        }
+
+    } catch(e) {
+
+        alert('Please choose a valid diary backup.');
+
+    } finally {
+
+        $('file').value = '';
+
+    }
+
+};
+
+show();
+
+</script>
+
+</body>
+</html>
